@@ -12,7 +12,11 @@ test('HTTP server serves fixtures, analysis, and OBJ export', async () => {
     const listRes = await fetch(`${base}/api/fixtures`);
     assert.equal(listRes.status, 200);
     const listData = await listRes.json();
-    assert.deepEqual(listData.fixtures, ['three_bedroom_apt.json', 'two_bedroom_apt.json']);
+    assert.deepEqual(listData.fixtures, [
+      'synthetic_109m2_3br.json',
+      'three_bedroom_apt.json',
+      'two_bedroom_apt.json',
+    ]);
 
     const fixRes = await fetch(`${base}/api/fixtures/two_bedroom_apt.json`);
     assert.equal(fixRes.status, 200);

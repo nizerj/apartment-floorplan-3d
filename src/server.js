@@ -6,6 +6,7 @@ import { validateFloorplan } from './schema.js';
 import { analyzeFloorplan, buildExtrudedMesh, toObj } from './geometry.js';
 import { CATALOG_CATEGORIES, getCatalogByCategory } from './catalog.js';
 import { analyzeClearance } from './clearance.js';
+import { suggestLayout } from './layout.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,6 +100,26 @@ export function createServer() {
         const mesh = buildExtrudedMesh(plan);
         const clearance = analyzeClearance(plan);
         return sendJson(res, 200, { validation, analysis, mesh, clearance });
+      }
+
+      if (req.method === 'POST' && pathname === '/api/suggest-layout') {
+        const plan = await readJsonBody(req);
+        const validation = validateFloorplan(plan);
+        if (!validation.valid) {
+          return sendJson(res, 422, { validation });
+        }
+        const { plan: suggestedPlan, furniture, clearance } = suggestLayout(plan);
+        const analysis = analyzeFloorplan(suggestedPlan);
+        const mesh = buildExtrudedMesh(suggestedPlan);
+        return sendJson(res, 200, {
+          plan: suggestedPlan,
+          furniture,
+          placedCount: furniture.length,
+          validation,
+          analysis,
+          mesh,
+          clearance,
+        });
       }
 
       if (req.method === 'POST' && pathname === '/api/export.obj') {

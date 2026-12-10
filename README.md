@@ -2,18 +2,26 @@
 
 Parametric 2D apartment floor-plan representation, geometric analyzer, and 3D wall extrusion preview tool built on zero-dependency Node.js 22 and browser Canvas/SVG.
 
-## Implemented Baseline (v0.1)
+## Implemented
 
-- **Floor-Plan JSON Schema & Validator** (`src/schema.js`): Validates units, ceiling height, room polygons, wall segments (start/end, thickness, height, exterior flags), doors, windows, and room furniture placements with structured error and warning diagnostics.
-- **Exact 2D Geometry & Simple 3D Extrusion** (`src/geometry.js`):
+- **Floor-Plan JSON Schema & Validator** (`src/schema.js`): Validates units, ceiling height, room polygons, wall segments (start/end, thickness, height, exterior flags, paint colors), doors (with swing arc metadata), windows (with glazing metadata), and room furniture placements with structured error and warning diagnostics.
+- **Exact 2D Geometry & Solid 3D Extrusion** (`src/geometry.js`):
   - Exact shoelace polygon area, signed winding check, perimeter, and centroid calculation.
-  - Wall segment length, direction, thickness offset quads, and simple prism wall extrusion into vertex/face/edge buffers and Wavefront `.obj` text.
+  - Wall segment length, direction, thickness offset quads, solid-face 3D projection with wall height modes (`full`, `cutaway`, `low`), painter depth sort, day/night shading, and Wavefront `.obj` export.
   - Room containment and bounding-box checks for furniture items.
-- **Local HTTP Server & Interactive Chrome UI** (`src/server.js`, `public/`):
-  - Zero-dependency `http` server serving fixtures, validation/analysis endpoints, and an interactive dual-pane UI (SVG 2D architectural plan + Canvas isometric 3D wireframe/solid preview with yaw/pitch/zoom controls and `.obj` download).
+- **Furniture Catalog, Clearance Engine & Suggested Layout** (`src/catalog.js`, `src/clearance.js`, `src/layout.js`):
+  - 24 real-scale furniture items across 8 architectural categories exposed via `GET /api/catalog`.
+  - AABB/OBB collision detection, 0.65 m wall/walkway clearance checks, and doorway swing obstruction analysis.
+  - Collision-free automatic furnishing (`POST /api/suggest-layout`) that places catalog items into every room while passing all clearance checks.
+- **Local HTTP Server & Interactive Studio UI** (`src/server.js`, `public/`):
+  - Zero-dependency `http` server serving fixtures, catalog, validation, analysis, suggested layout, and `.obj` export endpoints.
+  - Interactive 2D/3D Canvas studio (`Orbit 3D`, `Top 2D`, `Isometric`) with day/night lighting, wall height modes, room focus, drag-and-drop furniture editing, and clearance overlays.
+  - **Ruler Tool**: Click two floor points to measure distances in meters with dashed lines, midpoint labels, multiple measurements, and a Clear button.
+  - **Wall Paint Mode**: 8-color architectural swatch palette plus custom color picker, click-to-paint individual walls, Paint All, and Reset.
+  - **Persistence & Export**: Automatic `localStorage` persistence for furniture placements and wall paint colors per fixture, plus JSON Export/Import and `.OBJ` mesh export.
 - **Synthetic Fixtures & Unit Tests** (`fixtures/`, `test/`):
-  - Two-bedroom (`two_bedroom_apt.json`) and three-bedroom (`three_bedroom_apt.json`) synthetic apartment plans.
-  - Unit tests using `node:test` and `node:assert/strict`.
+  - Two-bedroom (`two_bedroom_apt.json`), three-bedroom (`three_bedroom_apt.json`), and 109 m² three-bedroom suite (`synthetic_109m2_3br.json` with balcony, suite bathroom, service area, and hallway) synthetic apartment plans.
+  - Unit tests using `node:test` and `node:assert/strict` (`schema.test.js`, `geometry.test.js`, `server.test.js`, `catalog_clearance.test.js`, `m3_tools.test.js`).
 
 ## Running Locally
 

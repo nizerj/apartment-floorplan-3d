@@ -3,71 +3,250 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apartment-floorplan-3d — Baseline 2D/3D Viewer</title>
+  <meta name="application-name" content="apartment-floorplan-3d" />
+  <title>Apartment Floorplan 3D — Architectural Studio</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
-  <header class="topbar">
+<body class="theme-day">
+  <div id="viewport">
+    <canvas id="scene-canvas"></canvas>
+  </div>
+  <div id="labels-layer"></div>
+
+  <!-- Floating Top Toolbar -->
+  <header id="topbar">
     <div class="brand">
-      <h1>apartment-floorplan-3d</h1>
-      <span class="badge">v0.1 Baseline</span>
+      <button id="btn-toggle-sidebar" class="icon-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      </button>
+      <div class="brand-info">
+        <div class="brand-title-row">
+          <h1 id="project-title">Apartment Floorplan 3D</h1>
+          <span id="area-badge" class="area-badge">0.0 m²</span>
+        </div>
+        <span id="project-subtitle" class="subtitle">Loading architectural layout...</span>
+      </div>
     </div>
-    <div class="controls">
-      <label for="fixture-select">Fixture:</label>
-      <select id="fixture-select"></select>
-      <button id="btn-analyze" class="primary">Analyze &amp; Preview</button>
-      <button id="btn-export-obj">Export .OBJ</button>
+
+    <div class="toolbar-controls">
+      <div class="toolbar-group" role="group" aria-label="Camera Mode">
+        <button class="tool-btn active" data-cam="orbit" title="3D Orbit View">Orbit 3D</button>
+        <button class="tool-btn" data-cam="top" title="Top-Down 2D Floorplan">Top 2D</button>
+        <button class="tool-btn" data-cam="iso" title="Orthographic Isometric View">Isometric</button>
+      </div>
+
+      <div class="toolbar-group" role="group" aria-label="Wall Height Mode">
+        <button class="tool-btn active" data-walls="cutaway" title="Half-Height Cutaway Walls">Cutaway</button>
+        <button class="tool-btn" data-walls="full" title="Full-Height Walls">Full</button>
+        <button class="tool-btn" data-walls="low" title="Low Floorplan Outline Walls">Low</button>
+      </div>
+
+      <div class="toolbar-group" role="group" aria-label="Studio Tools">
+        <button id="btn-ruler" class="tool-btn" title="Ruler Tool: Click two floor points to measure (R)">Ruler</button>
+        <button id="btn-wall-paint" class="tool-btn" title="Wall Paint Mode: Click walls to paint (P)">Wall Paint</button>
+      </div>
+
+      <div class="toolbar-group" role="group" aria-label="Display Utilities">
+        <button id="btn-labels" class="tool-btn active" title="Toggle Room Labels and Area (m²)">Labels m²</button>
+        <button id="btn-lighting" class="tool-btn" title="Toggle Day / Night Lighting">Day</button>
+        <button id="btn-clearance" class="tool-btn active" title="Toggle Clearance and Collision Overlay">Clearance</button>
+      </div>
     </div>
   </header>
 
-  <main class="layout">
-    <section class="panel viewer-2d">
-      <div class="panel-header">
-        <h2>2D Architectural Plan (SVG)</h2>
-        <span id="summary-totals" class="meta"></span>
-      </div>
-      <svg id="plan-svg" viewBox="-1 -1 16 11" preserveAspectRatio="xMidYMid meet"></svg>
-    </section>
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="catalog" role="tab" aria-selected="true">Catalog</button>
+      <button class="tab-btn" data-tab="rooms" role="tab" aria-selected="false">Rooms</button>
+      <button class="tab-btn" data-tab="project" role="tab" aria-selected="false">Project</button>
+    </div>
 
-    <section class="panel viewer-3d">
-      <div class="panel-header">
-        <h2>3D Isometric Extrusion Preview</h2>
-        <div class="orbit-controls">
-          <label>Yaw <input id="yaw-slider" type="range" min="-180" max="180" value="35" /></label>
-          <label>Pitch <input id="pitch-slider" type="range" min="10" max="80" value="32" /></label>
-          <label>Zoom <input id="zoom-slider" type="range" min="15" max="80" value="38" /></label>
-        </div>
-      </div>
-      <canvas id="iso-canvas" width="640" height="440"></canvas>
-    </section>
+    <!-- TAB 1: Furniture Catalog -->
+    <div class="tab-panel active" id="tab-catalog" role="tabpanel">
+      <button id="btn-catalog-suggest" class="primary-btn" style="margin-bottom: 8px;" title="Auto-place catalog furniture into each room without collisions">Load suggested layout</button>
+      <input type="text" id="catalog-search" class="search-input" placeholder="Search 24 furniture items..." autocomplete="off" />
+      <div class="category-pills" id="category-pills"></div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </div>
 
-    <section class="panel metrics-panel">
-      <div class="panel-header">
-        <h2>Room Areas &amp; Diagnostics</h2>
-        <span id="validation-status" class="status"></span>
+    <!-- TAB 2: Rooms & Diagnostics -->
+    <div class="tab-panel" id="tab-rooms" role="tabpanel">
+      <div class="meta-card">
+        <div class="meta-row"><span>Total Room Area</span><strong id="meta-area">0.00 m²</strong></div>
+        <div class="meta-row"><span>Rooms / Walls</span><strong id="meta-counts">0 / 0</strong></div>
+        <div class="meta-row"><span>Ceiling Height</span><strong id="meta-ceiling">2.75 m</strong></div>
+        <div class="meta-row"><span>Clearance Check</span><strong id="meta-clearance" class="status-pill ok">Passed</strong></div>
       </div>
-      <div id="validation-messages"></div>
-      <table id="rooms-table">
-        <thead>
-          <tr>
-            <th>Room</th>
-            <th>Type</th>
-            <th>Area (m²)</th>
-            <th>Perimeter (m)</th>
-            <th>Winding</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </section>
 
-    <section class="panel json-panel">
-      <div class="panel-header">
-        <h2>Floorplan JSON</h2>
+      <h3 class="section-title">Rooms (click to focus)</h3>
+      <div id="rooms-list" class="rooms-list"></div>
+
+      <h3 class="section-title">Clearance Diagnostics</h3>
+      <div id="clearance-diagnostics" class="diagnostics-list"></div>
+    </div>
+
+    <!-- TAB 3: Project & JSON -->
+    <div class="tab-panel" id="tab-project" role="tabpanel">
+      <h3 class="section-title" style="margin-top: 2px;">Sample Fixture</h3>
+      <div class="fixture-row">
+        <select id="fixture-select" aria-label="Sample Fixture"></select>
+        <button id="btn-reload-fixture" class="secondary-btn" title="Reload Selected Fixture">Reset</button>
       </div>
+
+      <h3 class="section-title">Project Actions</h3>
+      <div class="project-actions">
+        <button id="btn-suggest-layout" class="primary-btn action-span-2" title="Auto-place catalog furniture into each room without collisions">Load suggested layout</button>
+        <button id="btn-export-json" class="secondary-btn">Export JSON</button>
+        <button id="btn-import-json" class="secondary-btn">Import JSON</button>
+        <button id="btn-export-obj" class="secondary-btn">Export .OBJ</button>
+        <button id="btn-clear-all" class="danger-btn">Clear Furniture</button>
+        <input type="file" id="file-json-input" accept=".json,application/json" hidden />
+      </div>
+
+      <div class="json-header-row">
+        <h3 class="section-title">Floorplan JSON</h3>
+        <span id="validation-status" class="status-pill ok">VALID</span>
+      </div>
+      <div id="validation-messages" class="validation-messages"></div>
       <textarea id="json-editor" spellcheck="false"></textarea>
-    </section>
-  </main>
+      <button id="btn-apply-json" class="primary-btn" style="margin-top: 8px;">Apply JSON</button>
+    </div>
+  </aside>
+
+  <!-- Floating Right Inspector -->
+  <aside id="inspector" class="hidden" aria-label="Selected Furniture Inspector">
+    <div class="inspector-header">
+      <div class="insp-title-wrap">
+        <h2 id="insp-title">Selected Item</h2>
+        <span id="insp-subtitle" class="insp-subtitle"></span>
+      </div>
+      <button id="btn-close-inspector" class="icon-btn" title="Deselect (Esc)" aria-label="Close Inspector">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="insp-section">
+      <label>Transform</label>
+      <div class="btn-row">
+        <button class="mini-btn active" data-tmode="move" title="Move Tool (W)">Move (W)</button>
+        <button id="btn-rot90" class="mini-btn" title="Rotate +90° (E)">+90° (E)</button>
+        <button id="btn-snap-grid" class="mini-btn active" title="Toggle 5cm Grid Snap">5cm Snap</button>
+      </div>
+    </div>
+
+    <div class="insp-section">
+      <label>Dimensions (W / D / H m)</label>
+      <div class="xyz-grid">
+        <div class="field"><span>Width</span><input type="number" id="insp-dim-x" step="0.05" min="0.05" /></div>
+        <div class="field"><span>Depth</span><input type="number" id="insp-dim-y" step="0.05" min="0.05" /></div>
+        <div class="field"><span>Height</span><input type="number" id="insp-dim-z" step="0.05" min="0.05" /></div>
+      </div>
+    </div>
+
+    <div class="insp-section">
+      <label>Position &amp; Rotation</label>
+      <div class="xyz-grid">
+        <div class="field"><span>X (m)</span><input type="number" id="insp-pos-x" step="0.05" /></div>
+        <div class="field"><span>Y (m)</span><input type="number" id="insp-pos-y" step="0.05" /></div>
+        <div class="field"><span>Rot (°)</span><input type="number" id="insp-rot-deg" step="5" /></div>
+      </div>
+    </div>
+
+    <div class="insp-section">
+      <label>Color</label>
+      <div class="color-row">
+        <input type="color" id="insp-color" />
+        <span id="insp-color-hex" class="color-hex">#64748b</span>
+      </div>
+    </div>
+
+    <div class="insp-section">
+      <label>Clearance Status</label>
+      <div id="insp-clearance-box" class="clearance-box ok">
+        <span id="insp-clearance-badge" class="clearance-badge">Clear</span>
+        <p id="insp-clearance-detail">No collisions or narrow walkways.</p>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top: 10px;">
+      <button id="btn-duplicate" class="secondary-btn" title="Duplicate (Ctrl+D)">Duplicate</button>
+      <button id="btn-delete" class="danger-btn" title="Remove (Delete)">Delete</button>
+    </div>
+  </aside>
+
+  <!-- Floating Ruler Panel -->
+  <aside id="ruler-panel" class="tool-panel hidden" aria-label="Ruler Measurements">
+    <div class="inspector-header">
+      <div class="insp-title-wrap">
+        <h2>Ruler Tool</h2>
+        <span id="ruler-status" class="insp-subtitle">Click 2 floor points to measure</span>
+      </div>
+      <button id="btn-close-ruler" class="icon-btn" title="Exit Ruler (Esc)" aria-label="Exit Ruler">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div id="measurements-list" class="measurements-list"></div>
+    <div class="btn-row" style="margin-top: 10px;">
+      <button id="btn-clear-measurements" class="danger-btn">Clear</button>
+    </div>
+  </aside>
+
+  <!-- Floating Wall Paint Panel -->
+  <aside id="wall-paint-panel" class="tool-panel hidden" aria-label="Wall Paint Palette">
+    <div class="inspector-header">
+      <div class="insp-title-wrap">
+        <h2>Wall Paint</h2>
+        <span class="insp-subtitle">Click any wall to apply color</span>
+      </div>
+      <button id="btn-close-paint" class="icon-btn" title="Exit Wall Paint (Esc)" aria-label="Exit Wall Paint">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="insp-section">
+      <label>Architectural Swatches</label>
+      <div id="paint-swatches" class="paint-swatches"></div>
+    </div>
+    <div class="insp-section">
+      <label>Custom Color</label>
+      <div class="color-row">
+        <input type="color" id="wall-paint-custom" value="#f5f0e6" />
+        <span id="wall-paint-hex" class="color-hex">#f5f0e6</span>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top: 10px;">
+      <button id="btn-paint-all" class="primary-btn">Paint All</button>
+      <button id="btn-paint-reset" class="secondary-btn">Reset</button>
+    </div>
+  </aside>
+
+  <!-- Subtle Bottom Controls Hint -->
+  <div id="viewport-hint">
+    <span>Drag: Orbit</span>
+    <span>Shift/Right-Drag: Pan</span>
+    <span>Wheel: Zoom</span>
+    <span>R: Ruler</span>
+    <span>P: Wall Paint</span>
+    <span>W: Move</span>
+    <span>E: +90°</span>
+    <span>Del: Remove</span>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
 
   <script type="module" src="/app.js"></script>
 </body>

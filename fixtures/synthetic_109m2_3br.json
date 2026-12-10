@@ -1,0 +1,108 @@
+{
+  "name": "Synthetic 109 m² Three-Bedroom Suite Apartment",
+  "units": "m",
+  "ceilingHeight": 2.75,
+  "rooms": [
+    {
+      "id": "balcony",
+      "label": "Balcony",
+      "type": "balcony",
+      "polygon": [[0, 0], [5.6, 0], [5.6, 1.5], [0, 1.5]]
+    },
+    {
+      "id": "living",
+      "label": "Living & Dining",
+      "type": "living",
+      "polygon": [[0, 1.5], [5.6, 1.5], [5.6, 5.7], [0, 5.7]]
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen",
+      "type": "kitchen",
+      "polygon": [[5.6, 1.5], [8.6, 1.5], [8.6, 4.5], [5.6, 4.5]]
+    },
+    {
+      "id": "service_area",
+      "label": "Service Area",
+      "type": "utility",
+      "polygon": [[8.6, 1.5], [10.4, 1.5], [10.4, 4.5], [8.6, 4.5]]
+    },
+    {
+      "id": "bed3",
+      "label": "Bedroom 3",
+      "type": "bedroom",
+      "polygon": [[10.4, 1.5], [13.6, 1.5], [13.6, 4.5], [10.4, 4.5]]
+    },
+    {
+      "id": "hallway",
+      "label": "Hallway",
+      "type": "hallway",
+      "polygon": [[5.6, 4.5], [13.6, 4.5], [13.6, 5.7], [5.6, 5.7]]
+    },
+    {
+      "id": "suite_bath",
+      "label": "Suite Bathroom",
+      "type": "bathroom",
+      "polygon": [[0, 5.7], [2.2, 5.7], [2.2, 8.9], [0, 8.9]]
+    },
+    {
+      "id": "bed1",
+      "label": "Primary Suite",
+      "type": "bedroom",
+      "polygon": [[2.2, 5.7], [6.8, 5.7], [6.8, 8.9], [2.2, 8.9]]
+    },
+    {
+      "id": "main_bath",
+      "label": "Main Bathroom",
+      "type": "bathroom",
+      "polygon": [[6.8, 5.7], [9.2, 5.7], [9.2, 8.9], [6.8, 8.9]]
+    },
+    {
+      "id": "bed2",
+      "label": "Bedroom 2",
+      "type": "bedroom",
+      "polygon": [[9.2, 5.7], [13.6, 5.7], [13.6, 8.9], [9.2, 8.9]]
+    }
+  ],
+  "walls": [
+    { "id": "w_bal_s", "start": [0, 0], "end": [5.6, 0], "thickness": 0.16, "height": 1.1, "exterior": true, "paintColor": "#e2e8f0", "exteriorColor": "#94a3b8" },
+    { "id": "w_bal_w", "start": [0, 1.5], "end": [0, 0], "thickness": 0.16, "height": 1.1, "exterior": true, "paintColor": "#e2e8f0", "exteriorColor": "#94a3b8" },
+    { "id": "w_bal_e", "start": [5.6, 0], "end": [5.6, 1.5], "thickness": 0.16, "height": 1.1, "exterior": true, "paintColor": "#e2e8f0", "exteriorColor": "#94a3b8" },
+    { "id": "w_south_liv", "start": [0, 1.5], "end": [5.6, 1.5], "thickness": 0.24, "exterior": true, "paintColor": "#f8fafc", "exteriorColor": "#cbd5e1" },
+    { "id": "w_south_east", "start": [5.6, 1.5], "end": [13.6, 1.5], "thickness": 0.24, "exterior": true, "paintColor": "#f8fafc", "exteriorColor": "#cbd5e1" },
+    { "id": "w_east", "start": [13.6, 1.5], "end": [13.6, 8.9], "thickness": 0.24, "exterior": true, "paintColor": "#f8fafc", "exteriorColor": "#cbd5e1" },
+    { "id": "w_north", "start": [13.6, 8.9], "end": [0, 8.9], "thickness": 0.24, "exterior": true, "paintColor": "#f8fafc", "exteriorColor": "#cbd5e1" },
+    { "id": "w_west", "start": [0, 8.9], "end": [0, 1.5], "thickness": 0.24, "exterior": true, "paintColor": "#f8fafc", "exteriorColor": "#cbd5e1" },
+    { "id": "w_spine_n", "start": [0, 5.7], "end": [13.6, 5.7], "thickness": 0.14, "exterior": false, "paintColor": "#f1f5f9" },
+    { "id": "w_hall_s", "start": [5.6, 4.5], "end": [13.6, 4.5], "thickness": 0.14, "exterior": false, "paintColor": "#f1f5f9" },
+    { "id": "w_liv_e", "start": [5.6, 1.5], "end": [5.6, 5.7], "thickness": 0.14, "exterior": false, "paintColor": "#f1f5f9" },
+    { "id": "w_kit_serv", "start": [8.6, 1.5], "end": [8.6, 4.5], "thickness": 0.14, "exterior": false, "paintColor": "#e2e8f0" },
+    { "id": "w_serv_bed3", "start": [10.4, 1.5], "end": [10.4, 4.5], "thickness": 0.14, "exterior": false, "paintColor": "#e2e8f0" },
+    { "id": "w_sbath_bed1", "start": [2.2, 5.7], "end": [2.2, 8.9], "thickness": 0.14, "exterior": false, "paintColor": "#e2e8f0" },
+    { "id": "w_bed1_mbath", "start": [6.8, 5.7], "end": [6.8, 8.9], "thickness": 0.14, "exterior": false, "paintColor": "#e2e8f0" },
+    { "id": "w_mbath_bed2", "start": [9.2, 5.7], "end": [9.2, 8.9], "thickness": 0.14, "exterior": false, "paintColor": "#e2e8f0" }
+  ],
+  "doors": [
+    { "id": "d_entry", "wallId": "w_east", "offset": 0.4865, "width": 0.95, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "positive" },
+    { "id": "d_balcony", "wallId": "w_south_liv", "offset": 0.5, "width": 2.2, "height": 2.2, "swing": "sliding" },
+    { "id": "d_liv_hall", "wallId": "w_liv_e", "offset": 0.857, "width": 1.0, "height": 2.15, "swing": "sliding" },
+    { "id": "d_kitchen", "wallId": "w_hall_s", "offset": 0.15, "width": 0.9, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "negative" },
+    { "id": "d_service", "wallId": "w_kit_serv", "offset": 0.733, "width": 0.8, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "negative" },
+    { "id": "d_bed3", "wallId": "w_hall_s", "offset": 0.7, "width": 0.85, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "negative" },
+    { "id": "d_bed1", "wallId": "w_spine_n", "offset": 0.456, "width": 0.85, "height": 2.15, "swing": "right", "hinge": "end", "swingAngle": 90, "swingSide": "positive" },
+    { "id": "d_suite_bath", "wallId": "w_sbath_bed1", "offset": 0.219, "width": 0.75, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "positive" },
+    { "id": "d_main_bath", "wallId": "w_spine_n", "offset": 0.559, "width": 0.78, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "positive" },
+    { "id": "d_bed2", "wallId": "w_spine_n", "offset": 0.735, "width": 0.85, "height": 2.15, "swing": "left", "hinge": "start", "swingAngle": 90, "swingSide": "positive" }
+  ],
+  "windows": [
+    { "id": "win_liv_w", "wallId": "w_west", "offset": 0.716, "width": 2.0, "sillHeight": 0.6, "headHeight": 2.3, "glazing": { "type": "low_e", "panes": 2, "uValue": 1.1, "opacity": 0.3 } },
+    { "id": "win_kit", "wallId": "w_south_east", "offset": 0.1875, "width": 1.4, "sillHeight": 1.05, "headHeight": 2.3, "glazing": { "type": "double", "panes": 2, "uValue": 1.4, "opacity": 0.35 } },
+    { "id": "win_service", "wallId": "w_south_east", "offset": 0.4875, "width": 1.0, "sillHeight": 1.1, "headHeight": 2.3, "glazing": { "type": "double", "panes": 2, "uValue": 1.5, "opacity": 0.35 } },
+    { "id": "win_bed3", "wallId": "w_south_east", "offset": 0.8, "width": 1.6, "sillHeight": 0.8, "headHeight": 2.3, "glazing": { "type": "double", "panes": 2, "uValue": 1.3, "opacity": 0.35 } },
+    { "id": "win_bed2", "wallId": "w_north", "offset": 0.162, "width": 1.8, "sillHeight": 0.8, "headHeight": 2.3, "glazing": { "type": "triple", "panes": 3, "uValue": 0.9, "opacity": 0.35 } },
+    { "id": "win_mbath", "wallId": "w_north", "offset": 0.412, "width": 0.8, "sillHeight": 1.45, "headHeight": 2.25, "glazing": { "type": "frosted", "panes": 2, "uValue": 1.6, "opacity": 0.55 } },
+    { "id": "win_bed1", "wallId": "w_north", "offset": 0.669, "width": 2.0, "sillHeight": 0.8, "headHeight": 2.3, "glazing": { "type": "triple", "panes": 3, "uValue": 0.9, "opacity": 0.35 } },
+    { "id": "win_sbath", "wallId": "w_north", "offset": 0.919, "width": 0.8, "sillHeight": 1.45, "headHeight": 2.25, "glazing": { "type": "frosted", "panes": 2, "uValue": 1.6, "opacity": 0.55 } }
+  ],
+  "furniture": []
+}
