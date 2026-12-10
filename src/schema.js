@@ -16,9 +16,123 @@ const VALID_ROOM_TYPES = new Set([
   'entry',
 ]);
 const VALID_SWINGS = new Set(['left', 'right', 'double', 'sliding']);
+const VALID_HINGES = new Set(['start', 'end', 'center']);
+const VALID_SWING_SIDES = new Set(['positive', 'negative', 'inward', 'outward']);
+const VALID_GLAZING_TYPES = new Set([
+  'single',
+  'double',
+  'triple',
+  'frosted',
+  'tinted',
+  'tempered',
+  'low_e',
+]);
 
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isHexColor(value) {
+  return typeof value === 'string' && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value);
+}
+
+function validateOptionalHexColor(value, fieldPath, errors) {
+  if (value !== undefined && !isHexColor(value)) {
+    errors.push(`${fieldPath} must be a valid hex color (e.g. #e2e8f0) when provided.`);
+  }
+}
+
+function validateWallPaint(wall, prefix, errors) {
+  if (wall.paintColor !== undefined) {
+    if (typeof wall.paintColor === 'string') {
+      if (!isHexColor(wall.paintColor)) {
+        errors.push(`${prefix}.paintColor must be a valid hex color when provided.`);
+      }
+    } else if (isPlainObject(wall.paintColor)) {
+      validateOptionalHexColor(wall.paintColor.interior, `${prefix}.paintColor.interior`, errors);
+      validateOptionalHexColor(wall.paintColor.exterior, `${prefix}.paintColor.exterior`, errors);
+    } else {
+      errors.push(`${prefix}.paintColor must be a hex string or { interior, exterior } object.`);
+    }
+  }
+  validateOptionalHexColor(wall.interiorColor, `${prefix}.interiorColor`, errors);
+  validateOptionalHexColor(wall.exteriorColor, `${prefix}.exteriorColor`, errors);
+}
+
+function validateDoorSwingMetadata(door, prefix, errors) {
+  if (door.hinge !== undefined && !VALID_HINGES.has(door.hinge)) {
+    errors.push(`${prefix}.hinge must be one of ${[...VALID_HINGES].join(', ')}.`);
+  }
+  const angle = door.swingAngle ?? door.angle;
+  if (door.swingAngle !== undefined && (!isFiniteNumber(door.swingAngle) || door.swingAngle < 0 || door.swingAngle > 180)) {
+    errors.push(`${prefix}.swingAngle must be a finite number in [0, 180].`);
+  }
+  if (door.angle !== undefined && (!isFiniteNumber(door.angle) || door.angle < 0 || door.angle > 180)) {
+    errors.push(`${prefix}.angle must be a finite number in [0, 180].`);
+  }
+  if (door.swingSide !== undefined && !VALID_SWING_SIDES.has(door.swingSide)) {
+    errors.push(`${prefix}.swingSide must be one of ${[...VALID_SWING_SIDES].join(', ')}.`);
+  }
+  if (door.swingArc !== undefined) {
+    if (!isPlainObject(door.swingArc)) {
+      errors.push(`${prefix}.swingArc must be an object when provided.`);
+    } else {
+      if (door.swingArc.hinge !== undefined && !VALID_HINGES.has(door.swingArc.hinge)) {
+        errors.push(`${prefix}.swingArc.hinge must be one of ${[...VALID_HINGES].join(', ')}.`);
+      }
+      if (
+        door.swingArc.angle !== undefined &&
+        (!isFiniteNumber(door.swingArc.angle) || door.swingArc.angle < 0 || door.swingArc.angle > 180)
+      ) {
+        errors.push(`${prefix}.swingArc.angle must be a finite number in [0, 180].`);
+      }
+      if (door.swingArc.side !== undefined && !VALID_SWING_SIDES.has(door.swingArc.side)) {
+        errors.push(`${prefix}.swingArc.side must be one of ${[...VALID_SWING_SIDES].join(', ')}.`);
+      }
+    }
+  }
+  return angle;
+}
+
+function validateWindowGlazing(win, prefix, errors, warnings) {
+  if (win.glazing === undefined) return;
+  if (typeof win.glazing === 'string') {
+    if (win.glazing.trim().length === 0) {
+      errors.push(`${prefix}.glazing must be a non-empty string when provided.`);
+    } else if (!VALID_GLAZING_TYPES.has(win.glazing)) {
+      warnings.push(`${prefix}.glazing "${win.glazing}" is non-standard.`);
+    }
+    return;
+  }
+  if (!isPlainObject(win.glazing)) {
+    errors.push(`${prefix}.glazing must be a string or metadata object when provided.`);
+    return;
+  }
+  const g = win.glazing;
+  if (g.type !== undefined) {
+    if (typeof g.type !== 'string' || g.type.trim().length === 0) {
+      errors.push(`${prefix}.glazing.type must be a non-empty string.`);
+    } else if (!VALID_GLAZING_TYPES.has(g.type)) {
+      warnings.push(`${prefix}.glazing.type "${g.type}" is non-standard.`);
+    }
+  }
+  if (g.panes !== undefined && (!Number.isInteger(g.panes) || g.panes < 1 || g.panes > 4)) {
+    errors.push(`${prefix}.glazing.panes must be an integer between 1 and 4.`);
+  }
+  if (g.uValue !== undefined && (!isFiniteNumber(g.uValue) || g.uValue <= 0)) {
+    errors.push(`${prefix}.glazing.uValue must be a positive number.`);
+  }
+  if (g.shgc !== undefined && (!isFiniteNumber(g.shgc) || g.shgc < 0 || g.shgc > 1)) {
+    errors.push(`${prefix}.glazing.shgc must be a number in [0, 1].`);
+  }
+  if (g.opacity !== undefined && (!isFiniteNumber(g.opacity) || g.opacity < 0 || g.opacity > 1)) {
+    errors.push(`${prefix}.glazing.opacity must be a number in [0, 1].`);
+  }
+  validateOptionalHexColor(g.tint, `${prefix}.glazing.tint`, errors);
 }
 
 function isPoint2D(pt) {
@@ -143,6 +257,7 @@ export function validateFloorplan(plan) {
       if (wall.exterior !== undefined && typeof wall.exterior !== 'boolean') {
         errors.push(`${prefix}.exterior must be a boolean when provided.`);
       }
+      validateWallPaint(wall, prefix, errors);
     });
   }
 
@@ -179,6 +294,7 @@ export function validateFloorplan(plan) {
       if (door.swing !== undefined && !VALID_SWINGS.has(door.swing)) {
         errors.push(`${prefix}.swing must be one of ${[...VALID_SWINGS].join(', ')}.`);
       }
+      validateDoorSwingMetadata(door, prefix, errors);
     });
   }
 
@@ -215,6 +331,7 @@ export function validateFloorplan(plan) {
       if (!isFiniteNumber(win.headHeight) || win.headHeight <= win.sillHeight) {
         errors.push(`${prefix}.headHeight must be greater than sillHeight.`);
       }
+      validateWindowGlazing(win, prefix, errors, warnings);
     });
   }
 
@@ -255,6 +372,7 @@ export function validateFloorplan(plan) {
       if (item.rotationDeg !== undefined && !isFiniteNumber(item.rotationDeg)) {
         errors.push(`${prefix}.rotationDeg must be a finite number.`);
       }
+      validateOptionalHexColor(item.color, `${prefix}.color`, errors);
     });
   }
 

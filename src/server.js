@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateFloorplan } from './schema.js';
 import { analyzeFloorplan, buildExtrudedMesh, toObj } from './geometry.js';
+import { CATALOG_CATEGORIES, getCatalogByCategory } from './catalog.js';
+import { analyzeClearance } from './clearance.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,6 +53,16 @@ export function createServer() {
       const url = new URL(req.url ?? '/', 'http://localhost');
       const pathname = url.pathname;
 
+      if (req.method === 'GET' && pathname === '/api/catalog') {
+        const category = url.searchParams.get('category') || undefined;
+        const items = getCatalogByCategory(category);
+        return sendJson(res, 200, {
+          count: items.length,
+          categories: CATALOG_CATEGORIES,
+          items,
+        });
+      }
+
       if (req.method === 'GET' && pathname === '/api/fixtures') {
         const fixtures = await listFixtures();
         return sendJson(res, 200, { fixtures });
@@ -67,7 +79,8 @@ export function createServer() {
         const validation = validateFloorplan(plan);
         const analysis = validation.valid ? analyzeFloorplan(plan) : null;
         const mesh = validation.valid ? buildExtrudedMesh(plan) : null;
-        return sendJson(res, 200, { plan, validation, analysis, mesh });
+        const clearance = validation.valid ? analyzeClearance(plan) : null;
+        return sendJson(res, 200, { plan, validation, analysis, mesh, clearance });
       }
 
       if (req.method === 'POST' && pathname === '/api/validate') {
@@ -84,7 +97,8 @@ export function createServer() {
         }
         const analysis = analyzeFloorplan(plan);
         const mesh = buildExtrudedMesh(plan);
-        return sendJson(res, 200, { validation, analysis, mesh });
+        const clearance = analyzeClearance(plan);
+        return sendJson(res, 200, { validation, analysis, mesh, clearance });
       }
 
       if (req.method === 'POST' && pathname === '/api/export.obj') {
