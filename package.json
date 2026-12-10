@@ -1,0 +1,15 @@
+{
+  "name": "apartment-floorplan-3d",
+  "version": "0.1.0",
+  "description": "2D apartment floor-plan validator, geometric analyzer, and 3D extrusion preview server",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apartment-floorplan-3d — Baseline 2D/3D Viewer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>apartment-floorplan-3d</h1>
+      <span class="badge">v0.1 Baseline</span>
+    </div>
+    <div class="controls">
+      <label for="fixture-select">Fixture:</label>
+      <select id="fixture-select"></select>
+      <button id="btn-analyze" class="primary">Analyze &amp; Preview</button>
+      <button id="btn-export-obj">Export .OBJ</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel viewer-2d">
+      <div class="panel-header">
+        <h2>2D Architectural Plan (SVG)</h2>
+        <span id="summary-totals" class="meta"></span>
+      </div>
+      <svg id="plan-svg" viewBox="-1 -1 16 11" preserveAspectRatio="xMidYMid meet"></svg>
+    </section>
+
+    <section class="panel viewer-3d">
+      <div class="panel-header">
+        <h2>3D Isometric Extrusion Preview</h2>
+        <div class="orbit-controls">
+          <label>Yaw <input id="yaw-slider" type="range" min="-180" max="180" value="35" /></label>
+          <label>Pitch <input id="pitch-slider" type="range" min="10" max="80" value="32" /></label>
+          <label>Zoom <input id="zoom-slider" type="range" min="15" max="80" value="38" /></label>
+        </div>
+      </div>
+      <canvas id="iso-canvas" width="640" height="440"></canvas>
+    </section>
+
+    <section class="panel metrics-panel">
+      <div class="panel-header">
+        <h2>Room Areas &amp; Diagnostics</h2>
+        <span id="validation-status" class="status"></span>
+      </div>
+      <div id="validation-messages"></div>
+      <table id="rooms-table">
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Type</th>
+            <th>Area (m²)</th>
+            <th>Perimeter (m)</th>
+            <th>Winding</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="panel json-panel">
+      <div class="panel-header">
+        <h2>Floorplan JSON</h2>
+      </div>
+      <textarea id="json-editor" spellcheck="false"></textarea>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
