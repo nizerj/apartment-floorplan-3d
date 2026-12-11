@@ -38,18 +38,3 @@ Run the test suite:
 ```bash
 npm test
 ```
-
-## Remaining Work (8+ Hour C2 Roadmap)
-
-1. **Watertight Corner-Mitered 3D Mesh Generator**: Replace simple rectangular wall prisms with mitered T/L/X wall junctions, manifold edge stitching, and boolean-subtracted door/window openings (sills, jambs, headers).
-2. **Binary `.glb` / `.gltf` 2.0 Exporter**: Pack positions, normals, indices, PBR materials, and node hierarchy into valid glTF 2.0 binary `.glb` containers.
-3. **Clearance & Walkability Graph Checker**: Construct a 2D clearance navigation graph across doorways and around furniture footprints to detect blocked circulation paths and ADA/code clearance violations.
-4. **Simulated-Annealing Furniture Layout Optimizer**: Optimize furniture placement and orientation within room polygons against circulation clearance, daylight/window access, and functional grouping objectives.
-5. **Dimensioned Vector PDF Blueprint Exporter**: Render scaled architectural 2D sheets with exterior/interior dimension chains, room area tags, door swings, and title blocks directly to vector PDF.
-
-### Done When Benchmarks
-
-- Exported `.glb` meshes pass `gltf-validator` with zero errors across 500 randomized valid floor plans.
-- Watertight wall meshes verify zero open boundary edges or non-manifold vertices on closed apartments.
-- Simulated-annealing furniture optimizer improves composite walkability/clearance score by at least +30% over random valid placements across benchmark apartments.
-- Vector PDF blueprints pass `qpdf --check` and include accurate room area annotations and dimension lines.
